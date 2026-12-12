@@ -1,0 +1,41 @@
+# Home Assistant add-on manifest. Copy this whole folder to /addons/changedetection on Home Assistant,
+# see DOCS.md. The Supervisor builds the Dockerfile next to this file on the device.
+name: changedetection.io
+version: "0.71.2"
+slug: changedetection
+description: Self-hosted web page change monitoring and notification service
+url: https://github.com/dgtlmoon/changedetection.io
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+
+# Sidebar panel through Home Assistant (uses HA's login, works remotely through HA)
+ingress: true
+ingress_port: 5000
+panel_icon: mdi:web-sync
+panel_title: Change Detection
+
+# Optional direct access on the LAN, off by default. Set a password in the app's settings if you enable it,
+# requests on this port do not go through Home Assistant's login.
+ports:
+  5000/tcp: null
+ports_description:
+  5000/tcp: Direct web UI / API access (not needed for the sidebar panel)
+
+options:
+  log_level: INFO
+  fetch_workers: 10
+  hide_referer: false
+  allow_private_addresses: false
+  allow_private_notifications: true
+schema:
+  log_level: list(TRACE|DEBUG|INFO|SUCCESS|WARNING|ERROR|CRITICAL)
+  base_url: url?
+  playwright_driver_url: str?
+  fetch_workers: int(1,50)?
+  hide_referer: bool
+  allow_private_addresses: bool
+  allow_private_notifications: bool
+  extra_packages: str?

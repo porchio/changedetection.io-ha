@@ -1,0 +1,13 @@
+# Keep Linux line endings: the add-on runs these files in a Linux container, CRLF breaks the shell scripts
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.gif binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.zip binary
+*.br binary
+*.mo binary

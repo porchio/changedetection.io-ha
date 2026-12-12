@@ -1,0 +1,288 @@
+// Hamburger Menu for Mobile Navigation
+@use "../settings" as *;
+
+.hamburger-menu {
+  display: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: $common-gap;
+  z-index: 10001;
+  position: relative;
+
+  @media only screen and (max-width: $desktop-wide-breakpoint) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+.hamburger-icon {
+  width: 24px;
+  height: 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  /* actual stripes */
+  span {
+    display: block;
+    height: 3px;
+    width: 100%;
+    // On the page like the rest of the top menu, so its colour (white unless a skin's page is light)
+    background: var(--color-text-menu-heading);
+    border-radius: 2px;
+    // No overshoot: it settles, it does not bounce
+    transition: all 0.2s ease-out;
+    transform-origin: center;
+  }
+}
+
+.hamburger-menu.active {
+
+  /* actual stripes */
+  .hamburger-icon {
+    span {
+      background-color: var(--color-text-drawer);
+    }
+  }
+
+  .hamburger-icon span:nth-child(1) {
+    transform: translateY(8.5px) rotate(45deg);
+  }
+
+  .hamburger-icon span:nth-child(2) {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  .hamburger-icon span:nth-child(3) {
+    transform: translateY(-8.5px) rotate(-45deg);
+  }
+}
+
+// Mobile menu overlay
+.mobile-menu-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--color-background-drawer-overlay);
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+
+  &.active {
+    display: block;
+    opacity: 1;
+  }
+}
+
+// Mobile menu drawer
+.mobile-menu-drawer {
+  position: fixed;
+  top: 0;
+  right: -280px;
+  width: 280px;
+  height: 100%;
+  background: var(--color-background-drawer);
+  opacity: 1;
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
+  z-index: 10000;
+  transition: right 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  overflow-y: auto;
+  // One column: the navigation, then the account rows, and the small print held at the bottom
+  display: flex;
+  flex-direction: column;
+  .action-sidebar-divider {
+    display: none;
+  }
+  // The groups are told apart by space, not by rules
+  .mobile-menu-section {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  // The rail lines its first row up with the page content, nothing to line up with here
+  .action-sidebar-li:nth-child(2) {
+    padding-top: 0;
+  }
+  // "Checking now: 3" is a status line, not a destination
+  :is(#checking-now-stats-sidebar, #checking-now-stats-sidebar-mobile) .action-sidebar-item {
+    gap: 0;
+    font-size: 0.8rem;
+    opacity: 0.7;
+  }
+  .is-disabled {
+    display: none;
+  }
+  .action-sidebar-item.active {
+    background-color: inherit;
+    font-weight: bold;
+    span {
+      font-weight: bold;
+    }
+  }
+  // The name sits on the close button's line, starting where the icons below it start
+  :is(#action-sidebar-logo, #action-sidebar-logo-mobile) {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    // No inset of its own: the link inside it has the rows' padding already
+    padding: 0;
+  }
+
+  .action-badge--count {
+    position: initial !important;
+    top: 0;
+    left: 0;
+  }
+  .action-label {
+    display: block !important;
+  }
+  :is(#cdio-logo, #cdio-logo-mobile) {
+    color: var(--color-text-drawer);
+
+    :is(#logo-short, #logo-short-mobile) {
+      display: none;
+    }
+
+    :is(#logo-expanded, #logo-expanded-mobile) {
+      display: inline-block;
+    }
+  }
+  // Every row's icon (or flag) takes the same box, so every label starts on the same line
+  .action-icon,
+  :is(#language-selector-flag, #language-selector-flag-mobile) {
+    flex: 0 0 20px;
+    width: 20px;
+  }
+  .action-icon {
+    stroke: var(--color-text-drawer);
+  }
+  &.active {
+    right: 0;
+  }
+  :is(#live-queue-line, #live-queue-line-mobile), :is(#extra-item, #extra-item-mobile), #hosting-offer {
+    display: none;
+  }
+  .mobile-menu-items {
+    list-style: none;
+    // Same inset as the navigation above it, and what is left of the drawer's height
+    padding: 0.75rem;
+    margin: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    button {
+      color: var(--color-text-drawer);
+    }
+    li {
+      // Rows like the navigation's: icon, label, the same height, inset and hover
+      >a,
+      >form>button,
+      >div {
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+        width: 100%;
+        padding: $common-gap;
+        border-radius: var(--common-round-border);
+        color: var(--color-text-drawer);
+        text-decoration: none;
+        text-align: start;
+        font-weight: 500;
+        transition: background 0.2s ease;
+      }
+      >a:hover,
+      >form>button:hover {
+        background: var(--color-background-menu-link-hover);
+      }
+      &:is(#menu-pause, #menu-pause-mobile), &:is(#menu-mute, #menu-mute-mobile) {
+        display: none;
+      }
+    }
+
+    // The navigation's rows above put this much between icon and label
+    .menu-item-label {
+      margin-left: $common-gap;
+    }
+    // The flag gets its words here (they are in the page already, for the language dialog)
+    .language-selector-label {
+      display: inline;
+    }
+
+    // The small print: the toggles and the version, at the bottom of the drawer under one hairline
+    :is(#inline-menu-extras-group, #inline-menu-extras-group-mobile) {
+      margin-top: auto;
+      padding-top: $common-gap;
+      border-top: 1px solid var(--color-border-table-cell);
+      grid-auto-columns: 1fr;
+      justify-items: center;
+    }
+    li:last-child >div {
+      justify-content: center;
+      padding-top: 0;
+      font-size: 0.8rem;
+      font-weight: 400;
+      opacity: 0.7;
+    }
+  }
+}
+
+// Logo styling
+.logo-cdio {
+  font-weight: bold;
+  font-size: 1.1rem;
+
+  .logo-cd {
+    color: var(--color-grey-500);
+  }
+
+  .logo-io {
+    color: var(--color-text);
+  }
+}
+
+// Always visible items container
+.menu-always-visible {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+// Hide regular menu items on mobile (but not in mobile drawer)
+@media only screen and (max-width: $desktop-wide-breakpoint) {
+  #top-right-menu .menu-collapsible {
+    display: none !important;
+  }
+
+  .pure-menu-horizontal {
+    overflow-x: visible !important;
+  }
+
+  #nav-menu {
+    overflow-x: visible !important;
+  }
+}
+
+// Desktop - hide mobile menu elements. From the very width the hamburger goes away at, or a drawer
+// left open while the window is widened would stay on screen with nothing to close it
+@media only screen and (min-width: #{$desktop-wide-breakpoint + 1px}) {
+  .hamburger-menu,
+  .mobile-menu-drawer,
+  .mobile-menu-overlay {
+    display: none !important;
+  }
+}
+
+@include dark-mode {
+  .mobile-menu-drawer {
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.4);
+  }
+}
